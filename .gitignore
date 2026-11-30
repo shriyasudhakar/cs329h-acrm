@@ -4,3 +4,5 @@ __pycache__/
 outputs/
 checkpoints/
 .DS_Store
+.env
+logs/

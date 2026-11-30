@@ -1,0 +1,11 @@
+{
+  "base_model": "hf-internal-testing/tiny-random-LlamaForCausalLM",
+  "output_dir": "checkpoints/smoke",
+  "max_train_rows": 64,
+  "max_val_rows": 32,
+  "max_length": 256,
+  "batch_size": 8,
+  "eval_batch_size": 16,
+  "eval_every": 4,
+  "log_every": 2
+}

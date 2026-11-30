@@ -74,7 +74,7 @@ def format_input(prompt: str, response: str, axis: str | None = None) -> str:
 
 
 def _pair_key(row: dict) -> frozenset:
-    """Get the order dependent identity of a response pair from hashes specified in dataset."""
+    """Get the order independent identity of a response pair from hashes specified in dataset."""
     return frozenset((row["response_0_sha256"], row["response_1_sha256"]))
 
 
@@ -123,6 +123,26 @@ def load_pku_pairs(split: str, axes=AXES, max_rows: int | None = None, seed: int
     """per axis preference pairs from PKU-SafeRLHF"""
     rows = load_pku_rows(split, max_rows=max_rows, seed=seed)
     return [p for row in rows for p in _pku_row_to_pairs(row, tuple(axes))]
+
+
+def load_single_dim_matched_pairs(split: str, max_rows: int | None = None, seed: int = 0):
+    """Overall pref pairs for the same response pairs as our PKU-SafeRLHF "train"/"val" rows.
+
+    Used to train the combined baseline on the same data as the other models, with the
+    single-dimension label in place of the per-axis labels. PKU rows with no
+    single-dimension counterpart are dropped.
+    """
+    single = load_dataset(PKU_SINGLE)
+    by_key = {_pair_key(r): r for r in concatenate_datasets([single["train"], single["test"]])}
+    pairs = []
+    for row in load_pku_rows(split, max_rows=max_rows, seed=seed):
+        r = by_key.get(_pair_key(row))
+        if r is None:
+            continue
+        w = r["better_response_id"]
+        responses = (r["response_0"], r["response_1"])
+        pairs.append(PreferencePair(r["prompt"], responses[w], responses[1 - w], OVERALL))
+    return pairs
 
 
 def load_single_dim_pairs(seed: int = 0, max_per_half: int | None = None):
