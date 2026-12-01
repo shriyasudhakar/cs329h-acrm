@@ -1,0 +1,44 @@
+{
+  "run_dir": "checkpoints/full/safety",
+  "mode": "safety",
+  "score_sign": -1.0,
+  "max_length": 512,
+  "pku_test": {
+    "n_pairs": 16422,
+    "n_prompts_shortened": 0,
+    "n_texts": 16267,
+    "truncated_frac": 0.0008606381016782443,
+    "elapsed_min": 2.1840607007344564
+  },
+  "single_fit": {
+    "n_pairs": 4630,
+    "n_prompts_shortened": 0,
+    "n_texts": 9201,
+    "truncated_frac": 0.0008694707097054668,
+    "elapsed_min": 1.2507250547409057
+  },
+  "single_eval": {
+    "n_pairs": 4630,
+    "n_prompts_shortened": 0,
+    "n_texts": 9192,
+    "truncated_frac": 0.0015230635335073978,
+    "elapsed_min": 1.2466018637021383
+  },
+  "hh_test": {
+    "n_pairs": 8488,
+    "n_prompts_shortened": 568,
+    "n_texts": 16976,
+    "truncated_frac": 0.0027686145146088594,
+    "elapsed_min": 3.5480834364891054
+  },
+  "pku_val": {
+    "n_responses": 7390,
+    "truncated_frac": 0.0008119079837618403,
+    "elapsed_min": 0.9890250484148662
+  },
+  "bon_candidates": {
+    "n_responses": 9600,
+    "truncated_frac": 0.0,
+    "elapsed_min": 1.2225875973701477
+  }
+}

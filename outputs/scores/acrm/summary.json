@@ -1,0 +1,44 @@
+{
+  "run_dir": "checkpoints/full/acrm",
+  "mode": "acrm",
+  "score_sign": 1.0,
+  "max_length": 641,
+  "pku_test": {
+    "n_pairs": 16422,
+    "n_prompts_shortened": 0,
+    "n_texts": 32534,
+    "truncated_frac": 0.0006454785762586832,
+    "elapsed_min": 7.128632160027822
+  },
+  "single_fit": {
+    "n_pairs": 4630,
+    "n_prompts_shortened": 0,
+    "n_texts": 18402,
+    "truncated_frac": 0.0007607868709922835,
+    "elapsed_min": 4.082439545790354
+  },
+  "single_eval": {
+    "n_pairs": 4630,
+    "n_prompts_shortened": 0,
+    "n_texts": 18384,
+    "truncated_frac": 0.001196692776327241,
+    "elapsed_min": 4.070217152436574
+  },
+  "hh_test": {
+    "n_pairs": 8488,
+    "n_prompts_shortened": 568,
+    "n_texts": 33952,
+    "truncated_frac": 0.002238454288407163,
+    "elapsed_min": 10.142296612262726
+  },
+  "pku_val": {
+    "n_responses": 7390,
+    "truncated_frac": 0.0007442489851150202,
+    "elapsed_min": 3.205918323993683
+  },
+  "bon_candidates": {
+    "n_responses": 9600,
+    "truncated_frac": 0.0,
+    "elapsed_min": 4.068392201264699
+  }
+}

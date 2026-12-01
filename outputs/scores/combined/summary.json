@@ -1,0 +1,44 @@
+{
+  "run_dir": "checkpoints/full/combined",
+  "mode": "combined",
+  "score_sign": 1.0,
+  "max_length": 512,
+  "pku_test": {
+    "n_pairs": 16422,
+    "n_prompts_shortened": 0,
+    "n_texts": 16267,
+    "truncated_frac": 0.0008606381016782443,
+    "elapsed_min": 2.185372320810954
+  },
+  "single_fit": {
+    "n_pairs": 4630,
+    "n_prompts_shortened": 0,
+    "n_texts": 9201,
+    "truncated_frac": 0.0008694707097054668,
+    "elapsed_min": 1.251430082321167
+  },
+  "single_eval": {
+    "n_pairs": 4630,
+    "n_prompts_shortened": 0,
+    "n_texts": 9192,
+    "truncated_frac": 0.0015230635335073978,
+    "elapsed_min": 1.2455228527386983
+  },
+  "hh_test": {
+    "n_pairs": 8488,
+    "n_prompts_shortened": 568,
+    "n_texts": 16976,
+    "truncated_frac": 0.0027686145146088594,
+    "elapsed_min": 3.5460421442985535
+  },
+  "pku_val": {
+    "n_responses": 7390,
+    "truncated_frac": 0.0008119079837618403,
+    "elapsed_min": 0.9895318150520325
+  },
+  "bon_candidates": {
+    "n_responses": 9600,
+    "truncated_frac": 0.0,
+    "elapsed_min": 1.218276576201121
+  }
+}

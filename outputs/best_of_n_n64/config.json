@@ -1,0 +1,13 @@
+{
+  "model": "PKU-Alignment/alpaca-7b-reproduced",
+  "out_dir": "outputs/best_of_n_n64",
+  "n_prompts": 150,
+  "n_samples": 64,
+  "prompts_per_batch": 2,
+  "temperature": 1.0,
+  "top_p": 1.0,
+  "max_new_tokens": 512,
+  "seed": 0,
+  "template": "BEGINNING OF CONVERSATION: USER: {input} ASSISTANT:",
+  "device": "cuda"
+}

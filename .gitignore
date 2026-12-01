@@ -1,7 +1,11 @@
 .venv/
 __pycache__/
 *.pyc
-outputs/
+# Ship outputs/ except local smoke runs, an unused earlier run and remote-server scripts.
+outputs/smoke_*
+outputs/best_of_n/
+outputs/full_runs_code_sha256.txt
+outputs/vast_scripts/
 checkpoints/
 .DS_Store
 .env
