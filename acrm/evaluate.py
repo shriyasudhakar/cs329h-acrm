@@ -251,7 +251,8 @@ def overall(scores_dir, n_boot, seed):
         n = len(next(iter(combined.values())))
         subsets = {"all": np.ones(n, dtype=bool)}
         if eval_set == "hh_test":
-            # scoring with --max-pairs keeps the first n pairs, so keep the first n names as a result
+            # scoring with --max-pairs keeps the first n pairs, so keep the first n names
+            # as a result
             names = np.array(load_hh_subsets("test"))[:n]
             subsets |= {s: names == s for s in HH_SUBSETS}
         for subset, keep in subsets.items():
