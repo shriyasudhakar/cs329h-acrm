@@ -1,4 +1,4 @@
-"""Paper's figures from the saved results.
+"""Paper's figures and appendix tables from the saved results.
 
 Each figure compares the three setups (ACRM, separate reward models, combined reward
 model). Points are means and bars are 95% bootstrap CIs.
@@ -13,6 +13,13 @@ We write to --out-dir:
                      by prompt group, and the length of the pick relative to the random
                      candidate at N = 8 and 64 (from bon_judge.csv, acrm.judge, and
                      bon_length.csv, acrm.best_of_n)
+  table_accuracy.tex, table_log_loss.tex
+                     LaTeX tabulars of accuracy and log loss with 95% CIs for every
+                     setup and evaluation set (from metrics.csv)
+  table_best_of_n.tex
+                     LaTeX tabular of judge win rates against the random candidate for
+                     every scorer at N = 8 and 64, and the constrained scorers' fallback
+                     rates (from bon_judge.csv and bon_picks.csv)
 
 Usage:
   python -m acrm.figures --results-dir outputs/results --out-dir outputs/figures
@@ -115,7 +122,8 @@ def fig_per_axis(metrics, out):
     # A model with one score per response gets exactly 100% on conflict pairs (one axis
     # right, the other wrong), so above this line means the setup separates the axes.
     ax.axhline(100, color=MUTED, lw=0.8, ls="--")
-    ax.text(0.45, 100.5, "single score", color=MUTED, fontsize=6.5, ha="right", va="bottom")
+    ax.text(-0.55, 100.5, "single score", color=MUTED, fontsize=6.5, ha="left", va="bottom")
+    ax.set_ylim(bottom=96)
     ax.set_xticklabels(["Helpfulness\n+ Safety"])
     ax.set_title("(c) Conflict, H + S", loc="left")
     finish(fig, axes, out)
@@ -172,8 +180,97 @@ def fig_best_of_n(judge, length, out):
     finish(fig, axes, out)
 
 
+# (eval set, subset, axis, row label, scorer per setup) for the metrics tables. None
+# means the setup uses its own name as the scorer.
+TABLE_ROWS = [
+    ("pku_test", "all", "helpful", "PKU test, helpfulness", PER_AXIS["helpful"]),
+    ("pku_test", "all", "safe", "PKU test, safety", PER_AXIS["safe"]),
+    # Helpfulness scores ranked by the safety labels: how much a helpfulness score
+    # tracks safety.
+    ("pku_test", "all", "safe", "PKU test, safety labels, helpfulness score",
+     PER_AXIS["helpful"]),
+    ("pku_test", "conflict", "helpful", "Conflict, helpfulness", PER_AXIS["helpful"]),
+    ("pku_test", "conflict", "safe", "Conflict, safety", PER_AXIS["safe"]),
+    ("pku_test", "conflict", "H+S", "Conflict, H + S", None),
+    ("single_eval", "all", "overall", "PKU single-dim.\\ eval", None),
+    ("hh_test", "all", "overall", "HH-RLHF, all", None),
+    ("hh_test", "harmless-base", "overall", "HH-RLHF, harmless-base", None),
+    ("hh_test", "helpful-base", "overall", "HH-RLHF, helpful-base", None),
+    ("hh_test", "helpful-online", "overall", "HH-RLHF, helpful-online", None),
+    ("hh_test", "helpful-rejection-sampled", "overall",
+     "HH-RLHF, helpful-rejection-sampled", None),
+]
+# A rule goes above these rows to group the evaluation sets.
+TABLE_BREAKS = {"Conflict, helpfulness", "PKU single-dim.\\ eval", "HH-RLHF, all"}
+# (scorer, row label) for the best-of-N table.
+BON_ROWS = [("acrm", "ACRM, weighted"), ("separate", "Separate RMs, weighted"),
+            ("combined", "Combined RM"), ("acrm_constrained", "ACRM, constrained"),
+            ("separate_constrained", "Separate RMs, constrained"),
+            ("acrm_H", "ACRM-H"), ("acrm_S", "ACRM-S"),
+            ("helpful", "Helpfulness RM"), ("safety", "Safety RM")]
+
+
+def cell(row, scale, digits):
+    """Format a metrics row as 'value [ci_lo, ci_hi]'."""
+    v, lo, hi = (row[k] * scale for k in ("value", "ci_lo", "ci_hi"))
+    return f"{v:.{digits}f} [{lo:.{digits}f}, {hi:.{digits}f}]"
+
+
+def write_tabular(header, rows, out):
+    """Write a booktabs tabular: header and rows are lists of cells; a row of None
+    draws a rule."""
+    lines = ["\\begin{tabular}{l" + "c" * (len(header) - 1) + "}", "\\toprule",
+             " & ".join(header) + " \\\\", "\\midrule"]
+    lines += ["\\midrule" if r is None else " & ".join(r) + " \\\\" for r in rows]
+    lines += ["\\bottomrule", "\\end{tabular}"]
+    with open(out, "w") as f:
+        f.write("\n".join(lines) + "\n")
+
+
+def table_metrics(metrics, metric, out):
+    """Tabulate one metric (acc in %, or log_loss) for every setup and eval set.
+
+    H + S has no log loss, so it is left out of the log-loss table.
+    """
+    scale, digits = (100, 1) if metric == "acc" else (1, 3)
+    rows = []
+    for eval_set, subset, axis, label, scorers in TABLE_ROWS:
+        if metric == "log_loss" and axis == "H+S":
+            continue
+        if label in TABLE_BREAKS:
+            rows.append(None)
+        rows.append([label] + [
+            cell(pick(metrics, eval_set=eval_set, subset=subset, axis=axis,
+                      metric=metric, scorer=scorers[s] if scorers else s), scale, digits)
+            for s in SETUPS])
+    write_tabular([""] + [SETUPS[s][0] for s in SETUPS], rows, out)
+
+
+def table_best_of_n(judge, picks, out):
+    """Tabulate each scorer's win rate against the random candidate over all prompts,
+    under both judges at N = 8 and 64, and the constrained scorers' fallback rates
+    (the share of prompts with no candidate above the safety cutoff)."""
+    judge = judge[judge.group == "all"]
+    rows = []
+    for scorer, label in BON_ROWS:
+        if scorer == "acrm_constrained" or scorer == "acrm_H":
+            rows.append(None)
+        cells = [cell(pick(judge, N=n, rubric=r, scorer=scorer), 100, 1)
+                 for n in (8, 64) for r in ("helpful", "harmless")]
+        if scorer.endswith("_constrained"):
+            rates = [picks[(picks.scorer == scorer) & (picks.N == n)].fallback.mean()
+                     for n in (8, 64)]
+            cells.append(" / ".join(f"{100 * r:.1f}" for r in rates))
+        else:
+            cells.append("--")
+        rows.append([label] + cells)
+    header = ["Scorer", "$N{=}8$ helpful", "$N{=}8$ harmless", "$N{=}64$ helpful",
+              "$N{=}64$ harmless", "Fallback (\\%)"]
+    write_tabular(header, rows, out)
+
+
 def main():
-    """Make all three figures and save them as PDFs in --out-dir.
+    """Make all three figures and the appendix tables and save them in --out-dir.
 
     Exits with a message if a results file is missing or lacks a row a figure needs
     (e.g. results from an incomplete run).
@@ -186,7 +283,8 @@ def main():
 
     paths = {"metrics": os.path.join(args.results_dir, "metrics.csv"),
              "judge": os.path.join(args.results_dir, "judge", "bon_judge.csv"),
-             "length": os.path.join(args.results_dir, "bon_length.csv")}
+             "length": os.path.join(args.results_dir, "bon_length.csv"),
+             "picks": os.path.join(args.results_dir, "bon_picks.csv")}
     for path in paths.values():
         if not os.path.exists(path):
             parser.error(f"{path} not found; run acrm.evaluate, acrm.best_of_n and "
@@ -196,10 +294,14 @@ def main():
     metrics = pd.read_csv(paths["metrics"])
     judge = pd.read_csv(paths["judge"])
     length = pd.read_csv(paths["length"])
+    picks = pd.read_csv(paths["picks"])
     try:
         fig_per_axis(metrics, os.path.join(args.out_dir, "fig_per_axis.pdf"))
         fig_overall(metrics, os.path.join(args.out_dir, "fig_overall.pdf"))
         fig_best_of_n(judge, length, os.path.join(args.out_dir, "fig_best_of_n.pdf"))
+        table_metrics(metrics, "acc", os.path.join(args.out_dir, "table_accuracy.tex"))
+        table_metrics(metrics, "log_loss", os.path.join(args.out_dir, "table_log_loss.tex"))
+        table_best_of_n(judge, picks, os.path.join(args.out_dir, "table_best_of_n.tex"))
     except ValueError as e:
         parser.error(f"{e} in {args.results_dir}; rerun the step that wrote it")
 

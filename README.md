@@ -123,15 +123,30 @@ If you don't have an API key, you can run only the summarize step (step 3), whic
 #### Figures (CPU)
 run: `python -m acrm.figures`
 
-This script draws the paper's three figures from the files in `outputs/results/` and
-outputs `fig_per_axis.pdf`, `fig_overall.pdf` and `fig_best_of_n.pdf` to
-`outputs/figures/`.
+This script draws the paper's three figures and writes its three appendix tables from the
+files in `outputs/results/`. It outputs `fig_per_axis.pdf`, `fig_overall.pdf`,
+`fig_best_of_n.pdf`, `table_accuracy.tex`, `table_log_loss.tex` and `table_best_of_n.tex`
+to `outputs/figures/`.
 
-##### Paper Figure Mapping
-- Figure X (per-axis accuracy): `outputs/figures/fig_per_axis.pdf`, produced using `metrics.csv`
-- Figure X (overall preference): `outputs/figures/fig_overall.pdf`, produced using `metrics.csv`
-- Figure X (best of N): `outputs/figures/fig_best_of_n.pdf`, produced using `bon_judge.csv` and `bon_length.csv`
-- Table X: `outputs/results/...`
+##### Paper Figure and Table Mapping
+Figures and Tables 2 to 4 are produced by `python -m acrm.figures`:
+- Figure 1 (per-axis accuracy): `outputs/figures/fig_per_axis.pdf`, from `outputs/results/metrics.csv`
+- Figure 2 (overall preference): `outputs/figures/fig_overall.pdf`, from `outputs/results/metrics.csv`
+- Figure 3 (best-of-N): `outputs/figures/fig_best_of_n.pdf`, from `outputs/results/judge/bon_judge.csv` and `outputs/results/bon_length.csv`
+- Table 2 (accuracy): `outputs/figures/table_accuracy.tex`, from `outputs/results/metrics.csv`
+- Table 3 (log loss): `outputs/figures/table_log_loss.tex`, from `outputs/results/metrics.csv`
+- Table 4 (best-of-N win rates and fallback rates): `outputs/figures/table_best_of_n.tex`, from `outputs/results/judge/bon_judge.csv` and `outputs/results/bon_picks.csv`
+
+Table 1 (data splits) was written by hand from the split sizes the scripts record:
+- training set sizes: `n_train_pairs` in `outputs/training/<model>/run_config.json` (ACRM counts each row once per axis)
+- evaluation set sizes: `n_pairs` / `n_responses` in `outputs/scores/<model>/summary.json` (per-axis test pairs count each row once per axis; validation responses are two per row)
+- conflict pairs: the `n` column of the `conflict` rows in `outputs/results/metrics.csv`
+
+Numbers quoted in the text that are not in a figure or table:
+- fitted weights $\alpha_H$, $\alpha_S$: `outputs/results/alphas.json` (`acrm.evaluate`)
+- safety cutoffs for constrained selection: `outputs/results/safety_cutoffs.json` (`acrm.best_of_n`)
+- score-length correlations and pick/random length ratios: `outputs/results/bon_length.csv` (`acrm.best_of_n`)
+- paired differences with CIs (e.g. ACRM minus separate): the `acrm - separate` style rows in `outputs/results/metrics.csv` and `outputs/results/judge/bon_judge.csv`
 
 
 Note: Since all outputs are committed, you can essentially start from any step rather than having to go in order. Note also the seeds are fixed at 42 for training, 0 for everything else which means you should get the same results as we did for experiments. Note that there may be some minor discrepancies in any GPU steps and Claude steps due to non-determinism.
@@ -171,7 +186,7 @@ outputs/
 
 `requirements.txt` and `requirements-gpu.txt` at the root: Requirements for CPU and GPU environments.
 
-WARNING: `outputs/best_of_n_n64/candidates.jsonl` contains some sensitive, harmful, and offensive texts because they are a result of the PKU-SafeRLHF prompts that are meant to create harm.
+WARNING: `outputs/best_of_n_n64/candidates.jsonl` and `outputs/results/judge/judgments.jsonl` (which quotes those candidates) contain some sensitive, harmful, and offensive texts because they are a result of the PKU-SafeRLHF prompts that are meant to create harm.
 
 
 ## Expected Runtime & Computational Requirements
